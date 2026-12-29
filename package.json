@@ -2,28 +2,24 @@
   "name": "daomonitor",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/DaoMonitor.js",
+  "main": "dist/DaoMonitorCustom.js",
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc",
-    "start": "cd dist && node DaoMonitor.js",
+    "build": "tsc -p .",
+    "start": "cd dist && node DaoMonitorCustom.js",
     "code": "tsc && cd dist && node DaoMonitor.js"
   },
   "author": "phil",
   "license": "MIT",
   "devDependencies": {
-    "@types/node-telegram-bot-api": "^0.61.6",
-    "@types/react": "^18.2.21",
-    "@types/react-dom": "^18.2.7"
+    "@types/node": "^20.12.7",
+    "@types/node-telegram-bot-api": "^0.64.7",
+    "typescript": "^5.4.5"
   },
   "dependencies": {
-    "@apollo/client": "^3.8.3",
-    "axios": "^1.7.2",
-    "dotenv": "^16.3.1",
-    "graphql": "^16.8.0",
-    "JSX": "^1.1.0",
-    "node-telegram-bot-api": "^0.63.0",
-    "react": "^18.2.0"
+    "axios": "^1.6.8",
+    "dotenv": "^16.4.5",
+    "node-telegram-bot-api": "^0.66.0"
   }
 }

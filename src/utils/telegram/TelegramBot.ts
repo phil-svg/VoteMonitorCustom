@@ -1,5 +1,7 @@
 import TelegramBot from 'node-telegram-bot-api';
+import { botEnv, telegramPolling } from '../../shared/index.js';
 import dotenv from 'dotenv';
+import { appendFileSync } from 'fs';
 import { EventEmitter } from 'events';
 import { checkIfVoteGotDenied, checkIfVotePassed } from '../helper.js';
 import { Proposal } from '../subgraph/Proposal.js';
@@ -15,6 +17,8 @@ function hyperlink(link: string, name: string): string {
 }
 
 let sentMessages: Record<string, boolean> = {};
+// Trial hook: with TELEGRAM_DRY_RUN_FILE set, nothing is sent to Telegram; every message is appended to that file
+// as one JSON line instead. For running a bot somewhere new without posting. Never set it in production.
 export function send(bot: any, message: string, groupID: number) {
   const key = `${groupID}:${message}`;
 
@@ -30,7 +34,14 @@ export function send(bot: any, message: string, groupID: number) {
   //   message_thread_id: 755,
   // });
 
-  bot.sendMessage(groupID, message, { message_thread_id: 755, parse_mode: 'HTML', disable_web_page_preview: 'true' });
+  // Thread 755 is the topic in the prod group; the test group has no such topic.
+  const options: any = { parse_mode: 'HTML', disable_web_page_preview: 'true' };
+  if (botEnv() === 'prod') options.message_thread_id = 755;
+  if (process.env.TELEGRAM_DRY_RUN_FILE) {
+    appendFileSync(process.env.TELEGRAM_DRY_RUN_FILE, JSON.stringify({ at: new Date().toISOString(), text: message }) + '\n');
+  } else {
+    bot.sendMessage(groupID, message, options);
+  }
 
   // Track the message as sent
   sentMessages[key] = true;
@@ -177,7 +188,7 @@ export async function telegramBotMain(env: string, eventEmitter: EventEmitter) {
     groupID = process.env.TELEGRAM_TEST_GROUP_ID!;
   }
 
-  const bot = new TelegramBot(telegramGroupToken!, { polling: true });
+  const bot = new TelegramBot(telegramGroupToken!, { polling: telegramPolling() });
 
   bot.on('message', async (msg: any) => {
     console.log('msg', msg);
