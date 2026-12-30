@@ -1,5 +1,5 @@
 import TelegramBot from 'node-telegram-bot-api';
-import { botEnv, telegramPolling } from '../../shared/index.js';
+import { botEnv, sendTelegramMessage, telegramPolling } from '../../shared/index.js';
 import dotenv from 'dotenv';
 import { appendFileSync } from 'fs';
 import { EventEmitter } from 'events';
@@ -40,7 +40,7 @@ export function send(bot: any, message: string, groupID: number) {
   if (process.env.TELEGRAM_DRY_RUN_FILE) {
     appendFileSync(process.env.TELEGRAM_DRY_RUN_FILE, JSON.stringify({ at: new Date().toISOString(), text: message }) + '\n');
   } else {
-    bot.sendMessage(groupID, message, options);
+    sendTelegramMessage(bot, groupID, message, options).catch((err) => console.error('telegram send failed:', err?.message ?? err));
   }
 
   // Track the message as sent
@@ -195,7 +195,7 @@ export async function telegramBotMain(env: string, eventEmitter: EventEmitter) {
     if (msg && msg.text && msg.text.toLowerCase() === 'bot u with us') {
       await new Promise((resolve) => setTimeout(resolve, 945));
       if (groupID) {
-        bot.sendMessage(msg.chat.id, 'yep');
+        sendTelegramMessage(bot, msg.chat.id, 'yep').catch((err) => console.error('telegram send failed:', err?.message ?? err));
       }
     }
   });
